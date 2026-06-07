@@ -11,6 +11,11 @@ CREATE TABLE IF NOT EXISTS `user` (
   `nickname` VARCHAR(50) DEFAULT NULL,
   `avatar` VARCHAR(255) DEFAULT NULL,
   `phone` VARCHAR(20) DEFAULT NULL,
+  `real_name_auth` TINYINT(1) NOT NULL DEFAULT 0,
+  `real_name` VARCHAR(50) DEFAULT NULL,
+  `id_card_no` VARCHAR(30) DEFAULT NULL,
+  `real_name_status` VARCHAR(20) DEFAULT NULL,
+  `real_name_review_remark` VARCHAR(255) DEFAULT NULL,
   `role` VARCHAR(20) NOT NULL DEFAULT 'user',
   `status` TINYINT NOT NULL DEFAULT 1,
   `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -88,4 +93,24 @@ CREATE TABLE IF NOT EXISTS `cat_house` (
   `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_cat_house_device_status` (`device_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `recognition_record` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `animal_id` BIGINT DEFAULT NULL,
+  `user_id` BIGINT NOT NULL,
+  `source_type` VARCHAR(30) NOT NULL,
+  `image_url` VARCHAR(255) DEFAULT NULL,
+  `matched` TINYINT(1) DEFAULT NULL,
+  `cloud_enabled` TINYINT(1) DEFAULT NULL,
+  `cloud_provider` VARCHAR(50) DEFAULT NULL,
+  `cloud_animal_name` VARCHAR(100) DEFAULT NULL,
+  `cloud_score` DOUBLE DEFAULT NULL,
+  `result_message` VARCHAR(255) DEFAULT NULL,
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_recognition_animal_id` (`animal_id`),
+  KEY `idx_recognition_user_id` (`user_id`),
+  KEY `idx_recognition_source_type` (`source_type`),
+  KEY `idx_recognition_create_time` (`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

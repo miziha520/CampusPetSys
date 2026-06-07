@@ -14,6 +14,11 @@ public class User {
     private String nickname;
     private String avatar;
     private String phone;
+    private Boolean realNameAuth;
+    private String realName;
+    private String idCardNo;
+    private String realNameStatus;
+    private String realNameReviewRemark;
     private String role;          // admin / user
     private Integer status;       // 1正常 0禁用
     @TableField(fill = FieldFill.INSERT)

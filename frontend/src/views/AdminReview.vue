@@ -2,8 +2,9 @@
   <div>
     <div class="page-header">
       <div>
+        <span class="eyebrow">Adoption Review</span>
         <h1 class="page-title">领养审核</h1>
-        <p class="page-subtitle">查看申请人和动物信息后完成审核</p>
+        <p class="page-subtitle">查看申请信息并完成审核。</p>
       </div>
       <div class="toolbar">
         <el-select v-model="filters.status" clearable placeholder="状态" style="width: 150px" @change="load">
@@ -31,52 +32,52 @@
     </div>
 
     <div class="panel">
-      <el-table :data="rows" stripe>
-        <el-table-column prop="id" label="申请ID" width="90" />
-        <el-table-column prop="animalName" label="动物名称" min-width="120" />
-        <el-table-column prop="animalId" label="动物ID" width="90" />
-        <el-table-column prop="applicantName" label="申请人" min-width="110" />
-        <el-table-column prop="applicantPhone" label="手机号" min-width="130" />
-        <el-table-column prop="applicantAddress" label="地址" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="reason" label="申请理由" min-width="220" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="applyTime" label="申请时间" min-width="180" />
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              size="small"
-              type="success"
-              :disabled="row.status !== 'pending'"
-              @click="openReview(row, 'approved')"
-            >
-              通过
-            </el-button>
-            <el-button
-              size="small"
-              type="danger"
-              :disabled="row.status !== 'pending'"
-              @click="openReview(row, 'rejected')"
-            >
-              拒绝
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <el-table :data="rows" stripe>
+          <el-table-column prop="id" label="申请ID" width="90" />
+          <el-table-column prop="animalName" label="动物名称" min-width="120" />
+          <el-table-column prop="animalId" label="动物ID" width="90" />
+          <el-table-column prop="applicantName" label="申请人" min-width="110" />
+          <el-table-column prop="applicantPhone" label="手机号" min-width="130" />
+          <el-table-column prop="applicantAddress" label="地址" min-width="160" show-overflow-tooltip />
+          <el-table-column prop="reason" label="申请理由" min-width="220" show-overflow-tooltip />
+          <el-table-column prop="status" label="状态" width="100">
+            <template #default="{ row }">
+              <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="applyTime" label="申请时间" min-width="180" />
+          <el-table-column label="操作" width="180" fixed="right">
+            <template #default="{ row }">
+              <el-button
+                size="small"
+                type="success"
+                :disabled="row.status !== 'pending'"
+                @click.stop="openReview(row, 'approved')"
+              >
+                通过
+              </el-button>
+              <el-button
+                size="small"
+                type="danger"
+                :disabled="row.status !== 'pending'"
+                @click.stop="openReview(row, 'rejected')"
+              >
+                拒绝
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
 
-      <div class="pager">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="size"
-          background
-          layout="prev, pager, next"
-          :total="total"
-          @current-change="load"
-        />
-      </div>
+        <div class="pager">
+          <el-pagination
+            v-model:current-page="page"
+            v-model:page-size="size"
+            background
+            layout="prev, pager, next"
+            :total="total"
+            @current-change="load"
+          />
+        </div>
     </div>
 
     <el-dialog v-model="dialog.visible" :title="dialog.status === 'approved' ? '通过申请' : '拒绝申请'" width="480px">

@@ -2,86 +2,98 @@
   <div>
     <div class="page-header">
       <div>
+        <span class="eyebrow">Recognition Flow</span>
         <h1 class="page-title">随手拍识别</h1>
-        <p class="page-subtitle">上传校园中拍到的动物图片，系统会匹配档案或自动建档</p>
+        <p class="page-subtitle">上传动物图片，识别并匹配档案。</p>
       </div>
     </div>
 
-    <el-row :gutter="18">
-      <el-col :xs="24" :lg="10">
-        <div class="panel">
-          <div class="section-title">
-            <h3>上传发现信息</h3>
-          </div>
-          <el-form label-position="top">
-            <el-form-item label="动物图片">
-              <el-upload
-                drag
-                action="#"
-                :auto-upload="false"
-                :limit="1"
-                accept="image/*"
-                :on-change="onFileChange"
-                :on-remove="onFileRemove"
-              >
-                <el-icon class="upload-icon"><UploadFilled /></el-icon>
-                <div>拖拽图片到这里，或点击选择</div>
-              </el-upload>
-            </el-form-item>
-            <el-form-item label="种类">
-              <el-input v-model="form.species" placeholder="猫 / 狗" />
-            </el-form-item>
-            <el-form-item label="名称">
-              <el-input v-model="form.name" placeholder="如：大橘" />
-            </el-form-item>
-            <el-form-item label="发现位置">
-              <el-input v-model="form.location" placeholder="如：图书馆门口" />
-            </el-form-item>
-            <el-form-item label="描述">
-              <el-input v-model="form.description" type="textarea" :rows="3" />
-            </el-form-item>
-            <el-button type="primary" :loading="loading" @click="submit">开始识别</el-button>
-          </el-form>
+    <div class="recognize-layout">
+      <div class="panel">
+        <div class="section-title">
+          <h2>上传发现信息</h2>
+          <span class="status-pill">Step 1</span>
         </div>
-      </el-col>
-      <el-col :xs="24" :lg="14">
-        <div class="panel result-panel">
-          <el-empty v-if="!result" description="识别结果会显示在这里" />
-          <template v-else>
-            <el-alert
-              :title="result.matched ? '已匹配到已有动物档案' : '未匹配到已有动物，已自动创建档案'"
-              :type="result.matched ? 'success' : 'warning'"
-              show-icon
-              :closable="false"
-            />
-            <div class="result-content">
-              <img v-if="result.imageUrl" :src="result.imageUrl" class="result-img" />
-              <div class="result-info">
-                <div class="result-title">
-                  <div>
-                    <h2>{{ result.animal?.name }}</h2>
-                    <p class="muted">编号：#{{ result.animal?.id }}</p>
-                  </div>
-                  <el-tag :type="result.matched ? 'success' : 'warning'">
+        <el-form label-position="top">
+          <el-form-item label="动物图片">
+            <el-upload
+              drag
+              action="#"
+              :auto-upload="false"
+              :limit="1"
+              accept="image/*"
+              :on-change="onFileChange"
+              :on-remove="onFileRemove"
+            >
+              <el-icon class="upload-icon"><UploadFilled /></el-icon>
+              <div class="upload-text">拖拽图片到这里，或点击选择</div>
+              <p>建议上传清晰正脸或完整身体照片</p>
+            </el-upload>
+          </el-form-item>
+          <el-row :gutter="12">
+            <el-col :xs="24" :sm="12">
+              <el-form-item label="种类">
+                <el-input v-model="form.species" placeholder="猫 / 狗" />
+              </el-form-item>
+            </el-col>
+            <el-col :xs="24" :sm="12">
+              <el-form-item label="名称">
+                <el-input v-model="form.name" placeholder="如：大橘" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-form-item label="发现位置">
+            <el-input v-model="form.location" placeholder="如：图书馆门口" />
+          </el-form-item>
+          <el-form-item label="描述">
+            <el-input v-model="form.description" type="textarea" :rows="3" />
+          </el-form-item>
+          <el-button type="primary" :loading="loading" class="full" @click="submit">开始识别</el-button>
+        </el-form>
+      </div>
+
+      <div class="panel result-panel">
+        <div class="stepper">
+          <div :class="['step', file ? 'done' : '']">图片上传</div>
+          <div :class="['step', result?.cloudEnabled ? 'done' : '']">云识别</div>
+          <div :class="['step', result ? 'done' : '']">档案匹配</div>
+        </div>
+
+        <el-empty v-if="!result" description="识别结果会显示在这里" />
+        <template v-else>
+          <el-alert
+            :title="result.matched ? '已匹配到已有动物档案' : '未匹配到已有动物，已自动创建档案'"
+            :type="result.matched ? 'success' : 'warning'"
+            show-icon
+            :closable="false"
+          />
+          <div class="result-card">
+            <img v-if="result.imageUrl" :src="result.imageUrl" class="result-img" />
+            <div class="result-info">
+              <div class="result-title">
+                <div>
+                  <span :class="['status-pill', result.matched ? '' : 'warning']">
                     {{ result.matched ? '已有档案' : '新建档案' }}
-                  </el-tag>
+                  </span>
+                  <h2>{{ result.animal?.name }}</h2>
+                  <p class="muted">编号：#{{ result.animal?.id }}</p>
                 </div>
-                <div class="info-grid">
-                  <span>种类</span><strong>{{ result.animal?.species }}</strong>
-                  <span>状态</span><strong>{{ result.animal?.status }}</strong>
-                  <span v-if="result.cloudEnabled">云识别</span><strong v-if="result.cloudEnabled">{{ cloudText }}</strong>
-                  <span>位置</span><strong>{{ result.animal?.firstLocation || '-' }}</strong>
-                  <span>描述</span><strong>{{ result.animal?.description || '-' }}</strong>
-                </div>
-                <el-button v-if="result.animal?.id" type="primary" @click="$router.push(`/animals/${result.animal.id}`)">
-                  查看档案
-                </el-button>
               </div>
+              <div class="info-grid">
+                <span>种类</span><strong>{{ result.animal?.species }}</strong>
+                <span>状态</span><strong>{{ result.animal?.status }}</strong>
+                <span v-if="result.cloudEnabled">云识别</span><strong v-if="result.cloudEnabled">{{ cloudText }}</strong>
+                <span>位置</span><strong>{{ result.animal?.firstLocation || '-' }}</strong>
+                <span>描述</span><strong>{{ result.animal?.description || '-' }}</strong>
+              </div>
+              <el-button v-if="result.animal?.id" type="primary" @click="$router.push(`/animals/${result.animal.id}`)">
+                查看档案
+              </el-button>
             </div>
-          </template>
-        </div>
-      </el-col>
-    </el-row>
+          </div>
+        </template>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -143,66 +155,122 @@ async function submit() {
 </script>
 
 <style scoped>
+.recognize-layout {
+  display: grid;
+  grid-template-columns: 430px minmax(0, 1fr);
+  gap: 20px;
+}
+
 .upload-icon {
-  font-size: 30px;
-  color: #2f7d5a;
+  color: var(--primary);
+  font-size: 34px;
+}
+
+.upload-text {
+  margin-top: 8px;
+  color: #20372e;
+  font-weight: 850;
+}
+
+:deep(.el-upload-dragger) {
+  min-height: 230px;
+  padding: 46px 20px;
+  background:
+    linear-gradient(135deg, rgba(39, 104, 79, 0.08), rgba(63, 111, 150, 0.08)),
+    #f7fbf9;
+  border-color: #a8c8b9;
+  border-radius: 18px;
+}
+
+:deep(.el-upload-dragger p) {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.full {
+  width: 100%;
 }
 
 .result-panel {
-  min-height: 520px;
+  min-height: 560px;
 }
 
-.result-content {
+.stepper {
   display: grid;
-  grid-template-columns: minmax(220px, 320px) 1fr;
-  gap: 18px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.step {
+  padding: 13px;
+  color: var(--muted);
+  background: #edf3ef;
+  border-radius: 14px;
+  font-weight: 850;
+  text-align: center;
+}
+
+.step.done {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.result-card {
+  display: grid;
+  grid-template-columns: minmax(230px, 320px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
   margin-top: 18px;
+  padding: 18px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 20px;
 }
 
 .result-img {
   width: 100%;
-  height: 260px;
+  height: 280px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 16px;
 }
 
-h2 {
-  margin: 0 0 8px;
-}
-
-.result-info {
-  min-width: 0;
-}
-
-.result-title {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+.result-title h2 {
+  margin: 12px 0 8px;
+  color: #20372e;
+  font-size: 30px;
+  line-height: 1.1;
 }
 
 .info-grid {
   display: grid;
   grid-template-columns: 72px 1fr;
-  gap: 10px 12px;
-  margin-bottom: 18px;
-  padding: 14px;
-  background: #f6faf8;
-  border: 1px solid #e2ece7;
-  border-radius: 8px;
+  gap: 11px 12px;
+  margin: 18px 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
 .info-grid span {
-  color: #788780;
+  color: var(--muted);
 }
 
 .info-grid strong {
   color: #20372e;
-  font-weight: 700;
 }
 
-@media (max-width: 820px) {
-  .result-content {
+@media (max-width: 1100px) {
+  .recognize-layout,
+  .result-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .stepper {
     grid-template-columns: 1fr;
   }
 }

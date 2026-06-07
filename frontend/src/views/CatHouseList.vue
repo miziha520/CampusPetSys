@@ -2,8 +2,9 @@
   <div>
     <div class="page-header">
       <div>
+        <span class="eyebrow">Cat House</span>
         <h1 class="page-title">猫舍维护</h1>
-        <p class="page-subtitle">查看和维护校园猫舍、投喂点、设备状态和负责人</p>
+        <p class="page-subtitle">维护猫舍、投喂点和负责人信息。</p>
       </div>
       <div class="toolbar">
         <el-button type="primary" @click="load">刷新</el-button>
@@ -11,7 +12,7 @@
       </div>
     </div>
 
-    <div class="stat-strip">
+    <div class="stat-strip four">
       <div class="stat-card">
         <span>猫舍/投喂点</span>
         <strong>{{ total }}</strong>
@@ -23,6 +24,28 @@
       <div class="stat-card">
         <span>维护重点</span>
         <strong>{{ maintenanceCount }}</strong>
+        <small>设备状态为需维护</small>
+      </div>
+      <div class="stat-card">
+        <span>正常点位</span>
+        <strong>{{ normalCount }}</strong>
+        <small>当前页统计</small>
+      </div>
+    </div>
+
+    <div class="house-grid">
+      <div v-for="house in rows.slice(0, 3)" :key="house.id" class="house-card">
+        <div class="house-head">
+          <div>
+            <strong>{{ house.name }}</strong>
+            <p>{{ house.locationDesc || '未记录位置' }}</p>
+          </div>
+          <el-tag :type="deviceType(house.deviceStatus)">{{ house.deviceStatus || '未记录' }}</el-tag>
+        </div>
+        <div class="house-meta">
+          <span>负责人：{{ house.keeperName || '-' }}</span>
+          <span>更新：{{ house.updateTime || '-' }}</span>
+        </div>
       </div>
     </div>
 
@@ -123,6 +146,7 @@ const form = reactive({
 })
 
 const maintenanceCount = computed(() => rows.value.filter((row) => row.deviceStatus === '需维护').length)
+const normalCount = computed(() => rows.value.filter((row) => row.deviceStatus === '正常').length)
 
 function deviceType(status) {
   if (status === '正常') return 'success'
@@ -193,9 +217,58 @@ onMounted(load)
 </script>
 
 <style scoped>
+.house-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.house-card {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.house-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.house-head strong {
+  color: #20372e;
+  font-size: 18px;
+}
+
+.house-head p,
+.house-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.house-head p {
+  margin: 8px 0 0;
+}
+
+.house-meta {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+}
+
 .pager {
   display: flex;
   justify-content: center;
   margin-top: 16px;
+}
+
+@media (max-width: 1000px) {
+  .house-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

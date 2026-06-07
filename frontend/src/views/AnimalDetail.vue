@@ -2,72 +2,94 @@
   <div>
     <div class="page-header">
       <div>
+        <span class="eyebrow">Animal Profile</span>
         <h1 class="page-title">{{ animal?.name || '动物详情' }}</h1>
-        <p class="page-subtitle">档案信息、领养申请、动态记录和活动轨迹</p>
+        <p class="page-subtitle">档案、识别、领养、动态和轨迹。</p>
       </div>
       <el-button @click="$router.back()">返回</el-button>
     </div>
 
-    <el-row :gutter="18">
-      <el-col :xs="24" :lg="9">
-        <div class="panel">
-          <img v-if="animal?.coverImgUrl" :src="animal.coverImgUrl" class="detail-img" />
-          <div v-else class="empty-cover">暂无图片</div>
-          <div class="profile-head">
-            <div>
-              <h2>{{ animal?.name }}</h2>
-              <span class="muted">档案编号：#{{ animal?.id || '-' }}</span>
+    <section class="profile-hero">
+      <div class="hero-media">
+        <img v-if="animal?.coverImgUrl" :src="animal.coverImgUrl" />
+        <div v-else class="empty-cover">暂无图片</div>
+        <div class="hero-overlay">
+          <span :class="['status-pill', statusType(animal?.status)]">{{ animal?.status || '未知' }}</span>
+          <h2>{{ animal?.name || '动物详情' }}</h2>
+          <p>{{ animal?.species || '未记录种类' }} · {{ animal?.firstLocation || '未知位置' }}</p>
+        </div>
+      </div>
+      <aside class="hero-info">
+        <div class="section-title">
+          <h2>档案摘要</h2>
+          <span class="status-pill info">#{{ animal?.id || '-' }}</span>
+        </div>
+        <div class="info-list">
+          <div class="info-row"><span>初次发现</span><strong>{{ animal?.firstFoundTime || '-' }}</strong></div>
+          <div class="info-row"><span>健康状况</span><strong>{{ animal?.healthStatus || '-' }}</strong></div>
+          <div class="info-row">
+            <span>是否绝育</span>
+            <strong>{{ animal?.sterilization === true ? '是' : animal?.sterilization === false ? '否' : '-' }}</strong>
+          </div>
+          <div class="info-row"><span>动态记录</span><strong>{{ moments.length }} 条</strong></div>
+          <div class="info-row"><span>轨迹点</span><strong>{{ trajectory.length }} 条</strong></div>
+        </div>
+        <p class="desc">{{ animal?.description || '暂无描述' }}</p>
+      </aside>
+    </section>
+
+    <el-tabs class="detail-tabs" type="border-card">
+      <el-tab-pane label="档案与识别">
+        <el-row :gutter="18">
+          <el-col :xs="24" :lg="12">
+            <div class="panel">
+              <div class="section-title"><h2>基础信息</h2></div>
+              <el-descriptions :column="1" border>
+                <el-descriptions-item label="种类">{{ animal?.species }}</el-descriptions-item>
+                <el-descriptions-item label="状态">{{ animal?.status }}</el-descriptions-item>
+                <el-descriptions-item label="初次发现位置">{{ animal?.firstLocation || '-' }}</el-descriptions-item>
+                <el-descriptions-item label="初次发现时间">{{ animal?.firstFoundTime || '-' }}</el-descriptions-item>
+                <el-descriptions-item label="健康状况">{{ animal?.healthStatus || '-' }}</el-descriptions-item>
+              </el-descriptions>
             </div>
-            <el-tag :type="statusType(animal?.status)">{{ animal?.status || '未知' }}</el-tag>
-          </div>
-          <el-descriptions :column="1" border>
-            <el-descriptions-item label="种类">{{ animal?.species }}</el-descriptions-item>
-            <el-descriptions-item label="状态">{{ animal?.status }}</el-descriptions-item>
-            <el-descriptions-item label="初次发现位置">{{ animal?.firstLocation || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="初次发现时间">{{ animal?.firstFoundTime || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="健康状况">{{ animal?.healthStatus || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="绝育">
-              {{ animal?.sterilization === true ? '是' : animal?.sterilization === false ? '否' : '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-          <p class="desc">{{ animal?.description || '暂无描述' }}</p>
-        </div>
+          </el-col>
+          <el-col :xs="24" :lg="12">
+            <div class="panel recognize-panel">
+              <div class="section-title">
+                <h2>识别更新</h2>
+                <span class="status-pill info">云识别参考</span>
+              </div>
+              <el-button type="primary" :loading="recognizingCover" @click="recognizeCurrentCover">识别当前封面</el-button>
+              <el-divider>或上传新图识别</el-divider>
+              <el-upload
+                action="#"
+                :auto-upload="false"
+                :limit="1"
+                accept="image/*"
+                :on-change="onArchiveImageChange"
+                :on-remove="onArchiveImageRemove"
+              >
+                <el-button>选择识别图片</el-button>
+              </el-upload>
+              <img v-if="archiveImagePreview" :src="archiveImagePreview" class="preview" />
+              <el-checkbox v-model="updateCover">同步更新封面</el-checkbox>
+              <el-button type="primary" :loading="recognizingUpload" @click="submitArchiveRecognition">上传并识别</el-button>
+              <el-alert
+                v-if="recognitionResult"
+                class="recognition-alert"
+                :title="recognitionText"
+                type="success"
+                show-icon
+                :closable="false"
+              />
+            </div>
+          </el-col>
+        </el-row>
+      </el-tab-pane>
 
-        <div class="panel recognize-panel">
-          <div class="section-title">
-            <h3>识别更新</h3>
-          </div>
-          <el-button type="primary" :loading="recognizingCover" @click="recognizeCurrentCover">识别当前封面</el-button>
-
-          <el-divider>或上传新图识别</el-divider>
-          <el-upload
-            action="#"
-            :auto-upload="false"
-            :limit="1"
-            accept="image/*"
-            :on-change="onArchiveImageChange"
-            :on-remove="onArchiveImageRemove"
-          >
-            <el-button>选择识别图片</el-button>
-          </el-upload>
-          <img v-if="archiveImagePreview" :src="archiveImagePreview" class="preview" />
-          <el-checkbox v-model="updateCover">同步更新封面</el-checkbox>
-          <el-button type="primary" :loading="recognizingUpload" @click="submitArchiveRecognition">上传并识别</el-button>
-
-          <el-alert
-            v-if="recognitionResult"
-            class="recognition-alert"
-            :title="recognitionText"
-            type="success"
-            show-icon
-            :closable="false"
-          />
-        </div>
-
-        <div v-if="!user.isAdmin" class="panel apply-panel">
-          <div class="section-title">
-            <h3>申请领养</h3>
-          </div>
+      <el-tab-pane v-if="!user.isAdmin" label="领养申请">
+        <div class="panel apply-panel">
+          <div class="section-title"><h2>申请领养</h2></div>
           <el-alert
             v-if="animal && animal.status !== '在校'"
             :title="`该动物当前状态为 ${animal.status || '未知'}，不可申请领养`"
@@ -75,45 +97,41 @@
             show-icon
             :closable="false"
           />
-          <el-form v-else label-position="top">
+          <el-form v-else label-position="top" class="form-grid">
             <el-form-item label="姓名">
               <el-input v-model="applyForm.applicantName" />
             </el-form-item>
             <el-form-item label="手机号">
               <el-input v-model="applyForm.applicantPhone" />
             </el-form-item>
-            <el-form-item label="地址">
+            <el-form-item label="地址" class="wide">
               <el-input v-model="applyForm.applicantAddress" />
             </el-form-item>
-            <el-form-item label="申请理由">
+            <el-form-item label="申请理由" class="wide">
               <el-input v-model="applyForm.reason" type="textarea" :rows="3" />
             </el-form-item>
             <el-button type="primary" :loading="applying" @click="submitApply">提交申请</el-button>
           </el-form>
         </div>
-      </el-col>
+      </el-tab-pane>
 
-      <el-col :xs="24" :lg="15">
-        <div v-if="!user.isAdmin" class="panel">
-          <div class="section-title">
-            <h3>发布动态</h3>
-          </div>
-          <el-form label-position="top">
-            <el-form-item label="内容">
-              <el-input
-                v-model="momentForm.content"
-                type="textarea"
-                :rows="3"
-                placeholder="记录动物状态、投喂情况或出现情况"
-              />
-            </el-form-item>
-            <el-row :gutter="12">
-              <el-col :span="12">
+      <el-tab-pane label="动态记录">
+        <el-row :gutter="18">
+          <el-col v-if="!user.isAdmin" :xs="24" :lg="10">
+            <div class="panel">
+              <div class="section-title"><h2>发布动态</h2></div>
+              <el-form label-position="top">
+                <el-form-item label="内容">
+                  <el-input
+                    v-model="momentForm.content"
+                    type="textarea"
+                    :rows="3"
+                    placeholder="记录动物状态、投喂情况或出现情况"
+                  />
+                </el-form-item>
                 <el-form-item label="位置">
                   <el-input v-model="momentForm.location" placeholder="如：图书馆门口" />
                 </el-form-item>
-              </el-col>
-              <el-col :span="12">
                 <el-form-item label="图片">
                   <el-upload
                     action="#"
@@ -126,17 +144,38 @@
                     <el-button>选择图片</el-button>
                   </el-upload>
                 </el-form-item>
-              </el-col>
-            </el-row>
-            <img v-if="momentForm.imagePreview" :src="momentForm.imagePreview" class="preview" />
-            <el-button type="primary" :loading="posting" @click="submitMoment">发布动态</el-button>
-          </el-form>
-        </div>
+                <img v-if="momentForm.imagePreview" :src="momentForm.imagePreview" class="preview" />
+                <el-button type="primary" :loading="posting" @click="submitMoment">发布动态</el-button>
+              </el-form>
+            </div>
+          </el-col>
+          <el-col :xs="24" :lg="user.isAdmin ? 24 : 14">
+            <div class="panel moment-panel">
+              <div class="section-title">
+                <h2>动态时间线</h2>
+                <span class="status-pill info">{{ moments.length }} 条</span>
+              </div>
+              <div v-for="moment in moments" :key="moment.id" class="moment">
+                <div class="moment-head">
+                  <strong>{{ moment.location || '未知位置' }}</strong>
+                  <span class="muted">{{ moment.createTime }}</span>
+                </div>
+                <p>{{ moment.content }}</p>
+                <div v-if="parseImages(moment.images).length" class="moment-images">
+                  <img v-for="src in parseImages(moment.images)" :key="src" :src="src" />
+                </div>
+              </div>
+              <el-empty v-if="moments.length === 0" description="暂无动态" />
+            </div>
+          </el-col>
+        </el-row>
+      </el-tab-pane>
 
+      <el-tab-pane label="活动轨迹">
         <div class="panel track-panel">
           <div class="section-title">
-            <h3>活动轨迹</h3>
-            <el-tag effect="plain">{{ trajectory.length }} 条记录</el-tag>
+            <h2>活动轨迹</h2>
+            <span class="status-pill info">{{ trajectory.length }} 条记录</span>
           </div>
           <el-timeline v-if="trajectory.length">
             <el-timeline-item
@@ -151,26 +190,8 @@
           </el-timeline>
           <el-empty v-else description="暂无轨迹记录" />
         </div>
-
-        <div class="panel moment-panel">
-          <div class="section-title">
-            <h3>动态记录</h3>
-            <el-tag effect="plain">{{ moments.length }} 条</el-tag>
-          </div>
-          <div v-for="moment in moments" :key="moment.id" class="moment">
-            <div class="moment-head">
-              <strong>{{ moment.location || '未知位置' }}</strong>
-              <span class="muted">{{ moment.createTime }}</span>
-            </div>
-            <p>{{ moment.content }}</p>
-            <div v-if="parseImages(moment.images).length" class="moment-images">
-              <img v-for="src in parseImages(moment.images)" :key="src" :src="src" />
-            </div>
-          </div>
-          <el-empty v-if="moments.length === 0" description="暂无动态" />
-        </div>
-      </el-col>
-    </el-row>
+      </el-tab-pane>
+    </el-tabs>
   </div>
 </template>
 
@@ -218,10 +239,10 @@ const recognitionText = computed(() => {
 })
 
 function statusType(status) {
-  if (status === '在校') return 'success'
   if (status === '领养') return 'warning'
   if (status === '失踪') return 'danger'
-  return 'info'
+  if (status === '毕业') return 'info'
+  return ''
 }
 
 async function load() {
@@ -342,53 +363,113 @@ onMounted(load)
 </script>
 
 <style scoped>
-.detail-img,
-.empty-cover {
-  width: 100%;
-  height: 260px;
-  border-radius: 6px;
+.profile-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow-card);
 }
 
-.detail-img {
+.hero-media {
+  position: relative;
+  min-height: 420px;
+  background: #dfe9e4;
+}
+
+.hero-media img,
+.empty-cover {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-media img {
+  display: block;
   object-fit: cover;
 }
 
 .empty-cover {
   display: grid;
   place-items: center;
-  color: #77857e;
-  background: #e9efec;
+  color: var(--muted);
 }
 
-h2,
-h3 {
-  margin: 16px 0 12px;
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(18, 35, 29, 0.72), rgba(18, 35, 29, 0.08) 72%);
 }
 
-.profile-head {
+.hero-overlay {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 30px;
+  z-index: 1;
+  color: #fff;
+}
+
+.hero-overlay .status-pill {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.hero-overlay h2 {
+  margin: 18px 0 10px;
+  font-size: clamp(42px, 6vw, 64px);
+  line-height: 1;
+  font-weight: 950;
+  letter-spacing: 0;
+}
+
+.hero-overlay p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-info {
+  padding: 26px;
+  background: rgba(255, 255, 255, 0.94);
+  border-left: 1px solid var(--line);
+}
+
+.info-list {
+  display: grid;
+  gap: 2px;
+}
+
+.info-row {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin: 16px 0 14px;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
 }
 
-.profile-head h2 {
-  margin: 0 0 4px;
-  color: #20372e;
-  font-size: 24px;
+.info-row span {
+  color: var(--muted);
+}
+
+.info-row strong {
+  text-align: right;
 }
 
 .desc {
+  margin: 18px 0 0;
   color: #44514b;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
-.apply-panel,
-.recognize-panel,
-.track-panel,
-.moment-panel {
-  margin-top: 18px;
+.detail-tabs {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
 }
 
 .recognize-panel {
@@ -396,12 +477,22 @@ h3 {
   gap: 12px;
 }
 
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.form-grid .wide {
+  grid-column: 1 / -1;
+}
+
 .preview {
-  width: 160px;
-  height: 110px;
+  width: 170px;
+  height: 116px;
   object-fit: cover;
-  border-radius: 6px;
   margin-bottom: 14px;
+  border-radius: 14px;
 }
 
 .recognition-alert {
@@ -409,12 +500,11 @@ h3 {
 }
 
 .moment {
-  padding: 14px 0;
-  border-bottom: 1px solid #e5ede8;
-}
-
-.moment:last-child {
-  border-bottom: 0;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
 }
 
 .moment-head {
@@ -427,6 +517,11 @@ h3 {
   color: #20372e;
 }
 
+.moment p {
+  color: #43554d;
+  line-height: 1.7;
+}
+
 .moment-images {
   display: flex;
   gap: 8px;
@@ -435,9 +530,35 @@ h3 {
 }
 
 .moment-images img {
-  width: 96px;
-  height: 72px;
+  width: 108px;
+  height: 82px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 12px;
+}
+
+@media (max-width: 1100px) {
+  .profile-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-info {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-media {
+    min-height: 330px;
+  }
+
+  .hero-overlay {
+    left: 22px;
+    right: 22px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

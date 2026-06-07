@@ -2,8 +2,9 @@
   <div>
     <div class="page-header">
       <div>
+        <span class="eyebrow">Animal Archive</span>
         <h1 class="page-title">动物档案</h1>
-        <p class="page-subtitle">查看和维护校园内已记录的流浪动物</p>
+        <p class="page-subtitle">查看和维护校园内已记录的流浪动物。</p>
       </div>
       <div class="toolbar">
         <el-select v-model="filters.species" clearable placeholder="种类" style="width: 130px">
@@ -21,18 +22,26 @@
       </div>
     </div>
 
-    <div class="stat-strip">
+    <div class="stat-strip four">
       <div class="stat-card">
         <span>当前档案</span>
         <strong>{{ total }}</strong>
+        <small>数据库已记录</small>
       </div>
       <div class="stat-card">
         <span>本页展示</span>
         <strong>{{ animals.length }}</strong>
+        <small>当前分页结果</small>
       </div>
       <div class="stat-card">
         <span>当前筛选</span>
         <strong>{{ activeFilterText }}</strong>
+        <small>支持种类和状态</small>
+      </div>
+      <div class="stat-card">
+        <span>在校动物</span>
+        <strong>{{ inSchoolCount }}</strong>
+        <small>本页统计</small>
       </div>
     </div>
 
@@ -189,6 +198,7 @@ const activeFilterText = computed(() => {
   const parts = [filters.species, filters.status].filter(Boolean)
   return parts.length ? parts.join(' / ') : '全部'
 })
+const inSchoolCount = computed(() => animals.value.filter((animal) => animal.status === '在校').length)
 
 function statusType(status) {
   if (status === '在校') return 'success'
@@ -294,13 +304,14 @@ onMounted(load)
 .animal-card {
   margin-bottom: 16px;
   overflow: hidden;
+  border-radius: 20px;
   transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .animal-card:hover {
   border-color: #2f7d5a;
-  transform: translateY(-2px);
-  box-shadow: 0 18px 38px rgba(31, 61, 47, 0.12);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
 }
 
 .click-area {
@@ -309,15 +320,26 @@ onMounted(load)
 
 .cover-wrap {
   position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.cover-wrap .cover {
+  height: 230px;
+  transition: transform 0.25s;
+}
+
+.animal-card:hover .cover {
+  transform: scale(1.03);
 }
 
 .empty-cover {
   display: grid;
   place-items: center;
-  height: 180px;
+  height: 230px;
   color: #77857e;
   background: #e9efec;
-  border-radius: 6px;
+  border-radius: 16px;
 }
 
 .status-tag {
@@ -331,7 +353,7 @@ onMounted(load)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .card-title strong {
@@ -349,6 +371,7 @@ onMounted(load)
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
   margin-top: 8px;
   color: #6f7d76;
   font-size: 13px;

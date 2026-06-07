@@ -1,11 +1,18 @@
 <template>
   <div class="auth-page">
-    <div class="auth-hero">
-      <div class="brand-badge">新用户登记</div>
-      <h1>加入校园动物守护记录</h1>
+    <section class="auth-visual">
+      <span class="status-pill">新用户登记</span>
+      <h1>加入校园动物守护记录。</h1>
       <p>注册后可以提交随手拍识别、发布动物动态，并查看自己的领养申请进度。</p>
-    </div>
+      <div class="visual-stats">
+        <div><strong>发现</strong><span>上传位置</span></div>
+        <div><strong>动态</strong><span>持续记录</span></div>
+        <div><strong>申请</strong><span>查看进度</span></div>
+      </div>
+    </section>
+
     <el-card class="auth-card" shadow="never">
+      <span class="eyebrow">CampusPetSys</span>
       <h2>注册</h2>
       <p class="muted">创建普通用户账号</p>
       <el-form :model="form" label-position="top" @keyup.enter="submit">
@@ -21,7 +28,7 @@
         <el-form-item label="手机号">
           <el-input v-model="form.phone" />
         </el-form-item>
-        <el-button type="primary" :loading="loading" class="full" @click="submit">注册</el-button>
+        <el-button type="primary" :loading="loading" class="full" @click="submit">注册账号</el-button>
       </el-form>
       <div class="switch">
         已有账号？
@@ -61,61 +68,91 @@ async function submit() {
 <style scoped>
 .auth-page {
   display: grid;
-  grid-template-columns: minmax(280px, 520px) minmax(360px, 420px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 430px);
+  align-items: stretch;
   justify-content: center;
-  gap: 44px;
+  gap: 28px;
   min-height: 100vh;
-  padding: 48px 24px;
+  padding: 32px;
+}
+
+.auth-visual {
+  position: relative;
+  overflow: hidden;
+  padding: 38px;
+  color: #fff;
   background:
-    radial-gradient(circle at 18% 18%, rgba(217, 133, 59, 0.18), transparent 30%),
-    linear-gradient(135deg, #eaf3ee 0%, #f8fbf9 62%, #edf5f1 100%);
+    linear-gradient(90deg, rgba(18, 35, 29, 0.9), rgba(18, 35, 29, 0.42)),
+    url("https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&w=1500&q=85") center / cover;
+  border-radius: 28px;
+  box-shadow: var(--shadow-card);
 }
 
-.auth-hero {
-  color: #1f352c;
+.auth-visual .status-pill {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
-.brand-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 12px;
-  color: var(--primary);
-  background: #e3f1ea;
-  border: 1px solid #c9e3d6;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 800;
+.auth-visual h1 {
+  max-width: 620px;
+  margin: 130px 0 18px;
+  font-size: clamp(38px, 5vw, 64px);
+  line-height: 1.02;
+  font-weight: 950;
+  letter-spacing: 0;
 }
 
-.auth-hero h1 {
-  max-width: 480px;
-  margin: 18px 0 14px;
-  font-size: 42px;
-  line-height: 1.15;
-  font-weight: 900;
-}
-
-.auth-hero p {
-  max-width: 460px;
+.auth-visual p {
+  max-width: 520px;
   margin: 0;
-  color: #586a61;
-  font-size: 16px;
-  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.85;
+}
+
+.visual-stats {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 112px);
+  gap: 10px;
+}
+
+.visual-stats div {
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+}
+
+.visual-stats strong,
+.visual-stats span {
+  display: block;
+}
+
+.visual-stats span {
+  margin-top: 5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
 }
 
 .auth-card {
-  width: min(420px, 100%);
-  padding: 10px;
-  border-radius: 8px;
-  border-color: #dce8e1;
-  box-shadow: 0 24px 60px rgba(31, 61, 47, 0.12);
+  display: grid;
+  align-content: center;
+  padding: 14px;
+  border-radius: 28px;
+  border-color: var(--line);
+  box-shadow: var(--shadow-card);
 }
 
 h2 {
-  margin: 0 0 6px;
-  font-size: 26px;
+  margin: 8px 0 6px;
+  color: #20372e;
+  font-size: 34px;
+  font-weight: 950;
+  letter-spacing: 0;
 }
 
 .full {
@@ -123,24 +160,40 @@ h2 {
 }
 
 .switch {
-  margin-top: 16px;
+  margin-top: 18px;
   text-align: center;
-  color: #6f7d76;
+  color: var(--muted);
 }
 
 .switch a {
-  color: #2f7d5a;
-  font-weight: 700;
+  color: var(--primary);
+  font-weight: 800;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .auth-page {
     grid-template-columns: 1fr;
-    gap: 24px;
+    padding: 18px;
   }
 
-  .auth-hero h1 {
-    font-size: 32px;
+  .auth-visual {
+    min-height: 420px;
+  }
+
+  .auth-visual h1 {
+    margin-top: 90px;
+  }
+
+  .visual-stats {
+    position: static;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  .visual-stats {
+    grid-template-columns: 1fr;
   }
 }
 </style>

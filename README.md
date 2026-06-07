@@ -24,6 +24,10 @@
 - 动物动态发布
 - 基于动态位置记录生成动物活动轨迹
 - 前端用户端与管理员端页面
+- 总览仪表盘
+- 个人中心：修改用户名、昵称、头像、电话、实名信息和密码
+- 管理员用户管理：启用/禁用用户、重置密码、实名审核
+- 识别记录：保存随手拍识别、档案图片识别和封面识别历史
 
 ## 图像识别说明
 
@@ -40,6 +44,8 @@
 也就是说，同一张图片再次上传可以匹配到已有动物。项目已接入第三方云视觉接口方案，当前支持百度智能云动物识别。启用后，系统会调用云接口返回动物标签和置信度，并在识别结果和新建档案描述中展示。
 
 注意：通用云动物识别通常只能判断“猫、犬、品种”等类别，不等同于“同一只动物个体识别”。所以系统仍保留 SHA-256 作为同一图片的精确匹配依据，避免把不同动物误匹配到同一个档案。
+
+系统会保存识别记录，记录内容包括识别来源、图片、动物档案、匹配状态、云识别标签、置信度和识别时间。管理员可以查看全部识别记录，普通用户只能查看自己的识别记录。
 
 启用百度智能云动物识别：
 
@@ -96,6 +102,21 @@ docs/sql/repair_encoding_data.sql
 - `adoption_application` 领养申请表
 - `moment` 动物动态表
 - `cat_house` 猫舍表
+- `recognition_record` 识别记录表
+
+如果已经创建过旧版数据库，需要按实际情况执行升级脚本：
+
+```text
+docs/sql/add_user_profile_fields.sql
+docs/sql/add_real_name_review_fields.sql
+docs/sql/add_recognition_record.sql
+```
+
+说明：
+
+- 如果还没有执行过个人中心字段升级，执行 `add_user_profile_fields.sql`。
+- 如果已经执行过旧版个人中心字段升级，只需要再执行 `add_real_name_review_fields.sql`。
+- 识别记录功能需要执行 `add_recognition_record.sql`。
 
 ## 后端启动
 
@@ -154,15 +175,31 @@ http://localhost:5173
 
 Vite 已配置代理，前端请求 `/api/**` 和 `/uploads/**` 会转发到后端 `http://localhost:8080`。
 
+## 前端页面
+
+- `/dashboard`：系统总览
+- `/animals`：动物档案
+- `/animals/{id}`：动物详情
+- `/recognize`：随手拍识别
+- `/recognitions`：识别记录
+- `/houses`：猫舍维护
+- `/applications`：我的申请
+- `/profile`：个人中心
+- `/admin/reviews`：领养审核
+- `/admin/users`：用户管理
+
 ## Swagger 测试流程
 
 1. 注册用户：`POST /api/auth/register`
 2. 登录获取 token：`POST /api/auth/login`
 3. 点击 Swagger 页面右上角 `Authorize`，填入登录返回的 token
 4. 测试随手拍识别：`POST /api/animal/recognize`
-5. 查看动物活动轨迹：`GET /api/moment/trajectory/{animalId}`
-6. 普通用户提交领养申请：`POST /api/adoption/apply`
-7. 管理员审核领养申请：`PUT /api/adoption/review`
+5. 查看识别记录：`GET /api/recognition/list`
+6. 查看动物活动轨迹：`GET /api/moment/trajectory/{animalId}`
+7. 普通用户提交领养申请：`POST /api/adoption/apply`
+8. 管理员审核领养申请：`PUT /api/adoption/review`
+9. 查看或修改个人资料：`GET /api/user/profile`、`PUT /api/user/profile`
+10. 管理员用户管理：`GET /api/admin/users`
 
 ## 课程设计文档
 
@@ -213,3 +250,4 @@ http://localhost:8080/uploads/animal/xxx.jpg
 - 增加志愿者投喂和巡查记录
 - 增加领养申请详情页和审核流程日志
 - 增加接口自动化测试
+- 增加上传图片清理和文件管理

@@ -8,9 +8,11 @@ import com.campus.campuspetsys.dto.AnimalRecognitionResult;
 import com.campus.campuspetsys.dto.CloudRecognitionResult;
 import com.campus.campuspetsys.entity.AnimalArchive;
 import com.campus.campuspetsys.entity.Moment;
+import com.campus.campuspetsys.entity.RecognitionRecord;
 import com.campus.campuspetsys.service.AnimalArchiveService;
 import com.campus.campuspetsys.service.CloudAnimalRecognitionService;
 import com.campus.campuspetsys.service.MomentService;
+import com.campus.campuspetsys.service.RecognitionRecordService;
 import com.campus.campuspetsys.utils.FileUploadUtil;
 import com.campus.campuspetsys.utils.Result;
 import jakarta.validation.Valid;
@@ -46,6 +48,9 @@ public class AnimalController {
 
     @Autowired
     private MomentService momentService;
+
+    @Autowired
+    private RecognitionRecordService recognitionRecordService;
 
     @Autowired
     private FileUploadUtil fileUploadUtil;
@@ -113,6 +118,7 @@ public class AnimalController {
             result.setAnimal(matchedAnimal);
             result.setMessage("已匹配到已有动物档案");
             saveDiscoveryMoment(matchedAnimal.getId(), userId, imageUrl, location, true);
+            saveRecognitionRecord(matchedAnimal.getId(), userId, "quick", imageUrl, true, cloudResult, result.getMessage());
             return Result.success(result);
         }
 
@@ -132,6 +138,7 @@ public class AnimalController {
         result.setMatched(false);
         result.setAnimal(animal);
         result.setMessage("未匹配到已有动物，已创建新档案");
+        saveRecognitionRecord(animal.getId(), userId, "quick", imageUrl, false, cloudResult, result.getMessage());
         return Result.success(result);
     }
 
@@ -180,6 +187,7 @@ public class AnimalController {
         result.setImageUrl(imageUrl);
         applyCloudResult(result, cloudResult);
         result.setMessage("已更新当前动物档案的识别信息");
+        saveRecognitionRecord(animal.getId(), userId, "archive_upload", imageUrl, true, cloudResult, result.getMessage());
         return Result.success(result);
     }
 
@@ -216,6 +224,7 @@ public class AnimalController {
         result.setImageUrl(animal.getCoverImgUrl());
         applyCloudResult(result, cloudResult);
         result.setMessage("已使用当前封面完成识别更新");
+        saveRecognitionRecord(animal.getId(), userId, "cover", animal.getCoverImgUrl(), true, cloudResult, result.getMessage());
         return Result.success(result);
     }
 
@@ -320,5 +329,27 @@ public class AnimalController {
         moment.setLocation(location);
         moment.setLikeCount(0);
         momentService.save(moment);
+    }
+
+    private void saveRecognitionRecord(Long animalId,
+                                       Long userId,
+                                       String sourceType,
+                                       String imageUrl,
+                                       boolean matched,
+                                       CloudRecognitionResult cloudResult,
+                                       String message) {
+        RecognitionRecord record = new RecognitionRecord();
+        record.setAnimalId(animalId);
+        record.setUserId(userId);
+        record.setSourceType(sourceType);
+        record.setImageUrl(imageUrl);
+        record.setMatched(matched);
+        record.setCloudEnabled(cloudResult.isEnabled());
+        record.setCloudProvider(cloudResult.getProvider());
+        record.setCloudAnimalName(cloudResult.getAnimalName());
+        record.setCloudScore(cloudResult.getScore());
+        record.setResultMessage(message);
+        record.setCreateTime(LocalDateTime.now());
+        recognitionRecordService.save(record);
     }
 }

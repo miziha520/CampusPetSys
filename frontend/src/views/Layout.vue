@@ -1,14 +1,19 @@
 <template>
   <el-container class="shell">
-    <el-aside width="230px" class="side">
+    <el-aside width="260px" class="side">
       <div class="brand">
         <div class="brand-mark">宠</div>
         <div>
-          <strong>校园动物管理</strong>
-          <span>Campus Pet System</span>
+          <strong>CampusPetSys</strong>
+          <span>校园流浪动物管理平台</span>
         </div>
       </div>
+
       <el-menu router :default-active="$route.path" class="menu">
+        <el-menu-item index="/dashboard">
+          <el-icon><DataBoard /></el-icon>
+          <span>总览</span>
+        </el-menu-item>
         <el-menu-item index="/animals">
           <el-icon><Collection /></el-icon>
           <span>动物档案</span>
@@ -16,6 +21,14 @@
         <el-menu-item index="/houses">
           <el-icon><House /></el-icon>
           <span>猫舍维护</span>
+        </el-menu-item>
+        <el-menu-item index="/recognitions">
+          <el-icon><View /></el-icon>
+          <span>识别记录</span>
+        </el-menu-item>
+        <el-menu-item index="/profile">
+          <el-icon><User /></el-icon>
+          <span>个人中心</span>
         </el-menu-item>
         <el-menu-item v-if="!user.isAdmin" index="/recognize">
           <el-icon><Camera /></el-icon>
@@ -29,17 +42,30 @@
           <el-icon><Operation /></el-icon>
           <span>领养审核</span>
         </el-menu-item>
+        <el-menu-item v-if="user.isAdmin" index="/admin/users">
+          <el-icon><UserFilled /></el-icon>
+          <span>用户管理</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
+
     <el-container>
       <el-header class="topbar">
-        <span class="muted">校园流浪动物档案、识别与领养协同平台</span>
+        <div class="search-box">
+          <el-icon><Search /></el-icon>
+          <span>搜索动物、位置、申请记录</span>
+        </div>
         <div class="user-box">
-          <el-tag v-if="user.role" effect="plain">{{ user.role === 'admin' ? '管理员' : '用户' }}</el-tag>
-          <span class="username">{{ user.username }}</span>
+          <span class="status-pill">{{ user.isAdmin ? '管理员' : '普通用户' }}</span>
+          <span class="username">{{ user.nickname || user.username }}</span>
+          <div class="avatar" @click="$router.push('/profile')">
+            <img v-if="user.avatar" :src="user.avatar" />
+            <span v-else>{{ avatarText }}</span>
+          </div>
           <el-button size="small" plain @click="logout">退出</el-button>
         </div>
       </el-header>
+
       <el-main class="main">
         <router-view />
       </el-main>
@@ -48,12 +74,26 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Camera, Collection, DocumentChecked, House, Operation } from '@element-plus/icons-vue'
+import {
+  Camera,
+  Collection,
+  DataBoard,
+  DocumentChecked,
+  House,
+  Operation,
+  Search,
+  User,
+  UserFilled,
+  View
+} from '@element-plus/icons-vue'
 import { useUserStore } from '../stores/user'
 
 const user = useUserStore()
 const router = useRouter()
+
+const avatarText = computed(() => (user.username || 'U').slice(0, 1).toUpperCase())
 
 function logout() {
   user.logout()
@@ -67,35 +107,40 @@ function logout() {
 }
 
 .side {
-  background: #fbfdfc;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.78);
   border-right: 1px solid var(--line);
   box-shadow: 10px 0 28px rgba(31, 61, 47, 0.04);
+  backdrop-filter: blur(18px);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 72px;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 8px 20px;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   color: #fff;
   background: linear-gradient(135deg, var(--primary), #55a77a);
-  border-radius: 8px;
-  font-weight: 800;
-  box-shadow: 0 8px 18px rgba(47, 125, 90, 0.24);
+  border-radius: 12px;
+  font-weight: 900;
+  box-shadow: 0 12px 24px rgba(39, 104, 79, 0.24);
 }
 
 .brand strong {
   display: block;
   color: #1f352c;
+  font-size: 17px;
   letter-spacing: 0;
 }
 
@@ -107,22 +152,22 @@ function logout() {
 }
 
 .menu {
-  border-right: 0;
-  padding: 12px;
+  padding: 16px 0;
   background: transparent;
+  border-right: 0;
 }
 
 .menu :deep(.el-menu-item) {
-  height: 44px;
-  margin-bottom: 6px;
-  border-radius: 8px;
+  height: 46px;
+  margin-bottom: 7px;
   color: #4a5b53;
+  border-radius: 12px;
 }
 
 .menu :deep(.el-menu-item.is-active) {
   color: var(--primary);
-  background: #eaf4ef;
-  font-weight: 800;
+  background: var(--primary-soft);
+  font-weight: 850;
 }
 
 .menu :deep(.el-menu-item:hover) {
@@ -133,54 +178,90 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.92);
+  gap: 16px;
+  height: 74px;
+  padding: 0 26px;
+  background: rgba(255, 255, 255, 0.78);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(16px);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(460px, 100%);
+  height: 42px;
+  padding: 0 14px;
+  color: var(--muted);
+  background: #f6faf8;
+  border: 1px solid var(--line-soft);
+  border-radius: 13px;
 }
 
 .user-box {
   display: flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
 }
 
 .username {
   color: #20372e;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, #22362f, var(--primary));
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .main {
   padding: 26px;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .shell {
     display: block;
   }
 
   .side {
+    position: static;
     width: 100% !important;
-  }
-
-  .brand {
-    height: 64px;
+    height: auto;
   }
 
   .menu {
     display: flex;
+    gap: 8px;
     overflow-x: auto;
-    padding: 10px 12px;
+    padding-bottom: 4px;
   }
 
   .menu :deep(.el-menu-item) {
     flex: 0 0 auto;
-    margin-right: 6px;
     margin-bottom: 0;
   }
 
   .topbar {
     height: auto;
-    padding: 12px 16px;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px 16px;
   }
 
   .main {

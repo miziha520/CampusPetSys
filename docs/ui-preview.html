@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPetSys UI Preview</title>
+  <style>
+    :root {
+      --ink: #17231f;
+      --muted: #667872;
+      --line: #dbe8e1;
+      --line-soft: #edf3ef;
+      --green: #27684f;
+      --green-2: #3f9a70;
+      --orange: #d98a3d;
+      --blue: #3f6f96;
+      --cream: #f7f3ea;
+      --bg: #eef5f1;
+      --card: rgba(255, 255, 255, 0.92);
+      --shadow: 0 24px 70px rgba(33, 63, 49, 0.12);
+      --shadow-sm: 0 12px 28px rgba(33, 63, 49, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 14% 0%, rgba(217, 138, 61, 0.16), transparent 28%),
+        radial-gradient(circle at 90% 12%, rgba(63, 111, 150, 0.13), transparent 32%),
+        linear-gradient(180deg, #f7fbf8 0%, var(--bg) 46%, #f8faf8 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    .preview-shell {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px;
+      background: rgba(255, 255, 255, 0.74);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 10px 20px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--green), var(--green-2));
+      border-radius: 12px;
+      font-weight: 900;
+      box-shadow: 0 12px 24px rgba(39, 104, 79, 0.25);
+    }
+
+    .brand strong,
+    .page-title,
+    .hero-title,
+    .card-title {
+      letter-spacing: 0;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 17px;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .nav button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      color: #445851;
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav button:hover {
+      background: #f0f6f3;
+    }
+
+    .nav button.active {
+      color: var(--green);
+      background: #e6f2ec;
+      font-weight: 800;
+    }
+
+    .nav-icon {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(39, 104, 79, 0.08);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 26px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(16px);
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: min(460px, 100%);
+      padding: 0 14px;
+      height: 42px;
+      color: var(--muted);
+      background: #f6faf8;
+      border: 1px solid var(--line-soft);
+      border-radius: 13px;
+    }
+
+    .search input {
+      width: 100%;
+      color: var(--ink);
+      background: transparent;
+      border: 0;
+      outline: 0;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: #fff;
+      background: linear-gradient(135deg, #22362f, var(--green));
+      border-radius: 50%;
+      font-weight: 900;
+    }
+
+    .page {
+      display: none;
+      animation: rise 0.24s ease-out;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .page-title {
+      margin: 7px 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.08;
+      font-weight: 900;
+    }
+
+    .page-subtitle {
+      max-width: 720px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 16px;
+      color: #fff;
+      background: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(39, 104, 79, 0.18);
+    }
+
+    .btn.secondary {
+      color: var(--green);
+      background: #fff;
+      border-color: var(--line);
+      box-shadow: none;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      padding: 34px;
+      color: #fff;
+      background:
+        linear-gradient(90deg, rgba(18, 35, 29, 0.86) 0%, rgba(18, 35, 29, 0.58) 48%, rgba(18, 35, 29, 0.16) 100%),
+        url("https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=1600&q=85") center / cover;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-title {
+      max-width: 680px;
+      margin: 18px 0 16px;
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 1.04;
+      font-weight: 950;
+    }
+
+    .hero p {
+      max-width: 560px;
+      margin: 0 0 24px;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.85;
+    }
+
+    .hero-metrics {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      gap: 10px;
+    }
+
+    .hero-metric {
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-metric span {
+      display: block;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 12px;
+    }
+
+    .hero-metric strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 24px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mt {
+      margin-top: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(16px);
+    }
+
+    .card.pad {
+      padding: 20px;
+    }
+
+    .stat {
+      min-height: 132px;
+      padding: 20px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 14px;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .stat small {
+      display: block;
+      margin-top: 12px;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .animal-card {
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .animal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .cover {
+      position: relative;
+      height: 230px;
+      background: #dbe8e1;
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 10px;
+      color: var(--green);
+      background: #e8f4ee;
+      border: 1px solid #cce4d6;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .tag.orange {
+      color: #a95d1f;
+      background: #fff0de;
+      border-color: #f2d0ad;
+    }
+
+    .tag.blue {
+      color: #2f638d;
+      background: #e8f1f8;
+      border-color: #c8dcec;
+    }
+
+    .cover .tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+    }
+
+    .animal-body {
+      padding: 18px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .soft-panel {
+      padding: 16px;
+      background: #f6faf8;
+      border: 1px solid var(--line-soft);
+      border-radius: 16px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 7px;
+      width: 10px;
+      height: 10px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 0 5px #e8f4ee;
+    }
+
+    .timeline-item strong {
+      display: block;
+    }
+
+    .timeline-item span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    .table th,
+    .table td {
+      padding: 15px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .table th {
+      color: #40554d;
+      background: #f2f8f4;
+      font-size: 13px;
+    }
+
+    .table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .login-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) 420px;
+      gap: 28px;
+      align-items: stretch;
+      min-height: 600px;
+    }
+
+    .login-visual {
+      position: relative;
+      overflow: hidden;
+      padding: 36px;
+      color: #fff;
+      background:
+        linear-gradient(90deg, rgba(18, 35, 29, 0.88), rgba(18, 35, 29, 0.38)),
+        url("https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=85") center / cover;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-visual h1 {
+      max-width: 560px;
+      margin: 110px 0 18px;
+      font-size: clamp(38px, 5vw, 64px);
+      line-height: 1.02;
+    }
+
+    .login-visual p {
+      max-width: 500px;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.85;
+    }
+
+    .login-card {
+      display: grid;
+      align-content: center;
+      padding: 34px;
+      border-radius: 26px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      color: #40554d;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 13px;
+      color: var(--ink);
+      background: #f8fbf9;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      outline: 0;
+    }
+
+    .field textarea {
+      min-height: 96px;
+      padding-top: 12px;
+      resize: none;
+    }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      overflow: hidden;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .detail-cover {
+      min-height: 430px;
+      background:
+        linear-gradient(90deg, rgba(18, 35, 29, 0.72), transparent 72%),
+        url("https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=1400&q=85") center / cover;
+      padding: 34px;
+      color: #fff;
+    }
+
+    .detail-cover h1 {
+      margin: 210px 0 12px;
+      font-size: 58px;
+      line-height: 1;
+    }
+
+    .detail-info {
+      padding: 26px;
+      background: rgba(255, 255, 255, 0.94);
+      border-left: 1px solid var(--line);
+    }
+
+    .info-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .info-row span {
+      color: var(--muted);
+    }
+
+    .info-row strong {
+      text-align: right;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0;
+    }
+
+    .tabs button {
+      min-height: 38px;
+      padding: 0 14px;
+      color: #40554d;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tabs button.active {
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+      font-weight: 850;
+    }
+
+    .recognize-layout {
+      display: grid;
+      grid-template-columns: 410px minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .upload-box {
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      padding: 24px;
+      color: var(--muted);
+      background:
+        linear-gradient(135deg, rgba(39, 104, 79, 0.08), rgba(63, 111, 150, 0.08)),
+        #f7fbf9;
+      border: 1px dashed #a8c8b9;
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step {
+      padding: 13px;
+      color: var(--green);
+      background: #e8f4ee;
+      border-radius: 14px;
+      font-weight: 850;
+      text-align: center;
+    }
+
+    .result-card {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding: 18px;
+      background: #f7fbf9;
+      border: 1px solid var(--line-soft);
+      border-radius: 20px;
+    }
+
+    .result-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .confidence {
+      height: 12px;
+      margin: 14px 0 8px;
+      overflow: hidden;
+      background: #e3ece7;
+      border-radius: 999px;
+    }
+
+    .confidence div {
+      width: 86%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--orange));
+      border-radius: inherit;
+    }
+
+    .house-card {
+      padding: 20px;
+    }
+
+    .house-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .review-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+    }
+
+    .drawer-preview {
+      position: sticky;
+      top: 26px;
+      align-self: start;
+      padding: 22px;
+    }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1100px) {
+      .preview-shell,
+      .login-stage,
+      .detail-hero,
+      .recognize-layout,
+      .review-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        position: static;
+        height: auto;
+      }
+
+      .grid.cols-4,
+      .grid.cols-3,
+      .grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero-metrics {
+        position: static;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 28px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .main {
+        padding: 16px;
+      }
+
+      .topbar,
+      .page-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid.cols-4,
+      .grid.cols-3,
+      .grid.cols-2,
+      .hero-metrics,
+      .stepper,
+      .result-card {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-shell">
+    <aside class="side">
+      <div class="brand">
+        <div class="brand-mark">宠</div>
+        <div>
+          <strong>CampusPetSys</strong>
+          <span>校园流浪动物管理平台</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="页面预览导航">
+        <button class="active" data-page="login"><span class="nav-icon">01</span>登录入口</button>
+        <button data-page="dashboard"><span class="nav-icon">02</span>总览仪表盘</button>
+        <button data-page="animals"><span class="nav-icon">03</span>动物档案</button>
+        <button data-page="detail"><span class="nav-icon">04</span>动物详情</button>
+        <button data-page="recognize"><span class="nav-icon">05</span>随手拍识别</button>
+        <button data-page="houses"><span class="nav-icon">06</span>猫舍维护</button>
+        <button data-page="reviews"><span class="nav-icon">07</span>领养审核</button>
+        <button data-page="applications"><span class="nav-icon">08</span>我的申请</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search">
+          <span>搜索</span>
+          <input value="大橘 / 图书馆 / 待审核" aria-label="搜索预览" />
+        </div>
+        <div class="user-chip">
+          <span class="tag blue">管理员视图</span>
+          <span>test001</span>
+          <div class="avatar">T</div>
+        </div>
+      </header>
+
+      <section id="login" class="page active">
+        <div class="login-stage">
+          <div class="login-visual">
+            <span class="tag">校园动物观察站</span>
+            <h1>记录每一次发现，守护校园里的流浪动物。</h1>
+            <p>把随手拍、动物档案、动态轨迹、领养审核和猫舍维护整合到一个清晰的管理平台中。</p>
+            <div class="btn-row">
+              <button class="btn">进入系统</button>
+              <button class="btn secondary">创建账号</button>
+            </div>
+          </div>
+          <div class="card login-card">
+            <span class="eyebrow">CampusPetSys</span>
+            <h2 class="page-title" style="font-size: 34px;">登录</h2>
+            <p class="page-subtitle">进入校园流浪动物管理系统工作台</p>
+            <div class="field mt">
+              <label>用户名</label>
+              <input value="test001" />
+            </div>
+            <div class="field">
+              <label>密码</label>
+              <input type="password" value="123456" />
+            </div>
+            <button class="btn" style="width: 100%;">登录系统</button>
+            <p class="empty-note">没有账号？去注册普通用户账号</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="page">
+        <div class="hero">
+          <span class="tag">系统总览</span>
+          <h1 class="hero-title">校园动物状态、识别记录与待办事项一屏掌握。</h1>
+          <p>管理员进入后首先看到整体运行状态，普通用户则突出随手拍、动态发布和领养申请进度。</p>
+          <div class="btn-row">
+            <button class="btn">随手拍识别</button>
+            <button class="btn secondary">新增动物档案</button>
+          </div>
+          <div class="hero-metrics">
+            <div class="hero-metric"><span>动物档案</span><strong>42</strong></div>
+            <div class="hero-metric"><span>待审核</span><strong>6</strong></div>
+            <div class="hero-metric"><span>本周动态</span><strong>18</strong></div>
+          </div>
+        </div>
+
+        <div class="grid cols-4 mt">
+          <div class="card stat"><span>在校动物</span><strong>31</strong><small>较上周新增 4 只</small></div>
+          <div class="card stat"><span>领养中</span><strong>8</strong><small>3 条申请待处理</small></div>
+          <div class="card stat"><span>猫舍维护</span><strong>3</strong><small>需要管理员跟进</small></div>
+          <div class="card stat"><span>识别成功率</span><strong>86%</strong><small>低置信度需人工确认</small></div>
+        </div>
+
+        <div class="grid cols-2 mt">
+          <div class="card pad">
+            <div class="section-title"><h2>最近发现</h2><span class="tag">今日</span></div>
+            <div class="timeline">
+              <div class="timeline-item"><strong>小黄出现在东区食堂外</strong><span>云识别：亚洲猫，置信度 88%</span></div>
+              <div class="timeline-item"><strong>大橘在图书馆门口被拍到</strong><span>已匹配已有档案 #04</span></div>
+              <div class="timeline-item"><strong>北区礼堂新增动态</strong><span>志愿者记录投喂状态</span></div>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="section-title"><h2>待处理事项</h2><span class="tag orange">6 项</span></div>
+            <table class="table">
+              <tr><th>事项</th><th>对象</th><th>状态</th></tr>
+              <tr><td>领养审核</td><td>大橘</td><td><span class="tag orange">待审核</span></td></tr>
+              <tr><td>猫舍维护</td><td>南区投喂点</td><td><span class="tag orange">需维护</span></td></tr>
+              <tr><td>识别确认</td><td>小黑</td><td><span class="tag blue">人工确认</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="animals" class="page">
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">Animal Archive</span>
+            <h1 class="page-title">动物档案画廊</h1>
+            <p class="page-subtitle">用更强的图片展示和状态标签承载档案信息，减少表格感，提升浏览和演示效果。</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn secondary">筛选</button>
+            <button class="btn">新增档案</button>
+          </div>
+        </div>
+
+        <div class="grid cols-3">
+          <article class="card animal-card">
+            <div class="cover">
+              <img src="https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=900&q=85" alt="大橘档案图" />
+              <span class="tag">在校</span>
+            </div>
+            <div class="animal-body">
+              <div class="card-title">大橘 <span class="tag blue">#04</span></div>
+              <div class="meta-line"><span>猫</span><span>图书馆门口</span><span>健康</span></div>
+              <p class="empty-note">性格亲人，常在图书馆附近活动，最近一次动态由 test001 发布。</p>
+            </div>
+          </article>
+          <article class="card animal-card">
+            <div class="cover">
+              <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=85" alt="小橘档案图" />
+              <span class="tag orange">领养中</span>
+            </div>
+            <div class="animal-body">
+              <div class="card-title">小橘 <span class="tag blue">#03</span></div>
+              <div class="meta-line"><span>猫</span><span>北区礼堂</span><span>未绝育</span></div>
+              <p class="empty-note">近期有 2 条领养申请，管理员可进入审核页面处理。</p>
+            </div>
+          </article>
+          <article class="card animal-card">
+            <div class="cover">
+              <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=85" alt="小黑档案图" />
+              <span class="tag">在校</span>
+            </div>
+            <div class="animal-body">
+              <div class="card-title">小黑 <span class="tag blue">#02</span></div>
+              <div class="meta-line"><span>狗</span><span>中区食堂门口</span><span>健康</span></div>
+              <p class="empty-note">系统识别结果需人工复核，避免错误覆盖档案种类。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="detail" class="page">
+        <div class="detail-hero">
+          <div class="detail-cover">
+            <span class="tag">动物详情</span>
+            <h1>大橘</h1>
+            <p>猫 · 图书馆门口 · 初次发现 2026-05-22</p>
+            <div class="btn-row">
+              <button class="btn">识别当前封面</button>
+              <button class="btn secondary">申请领养</button>
+            </div>
+          </div>
+          <aside class="detail-info">
+            <div class="section-title"><h2>档案摘要</h2><span class="tag">在校</span></div>
+            <div class="info-list">
+              <div class="info-row"><span>档案编号</span><strong>#04</strong></div>
+              <div class="info-row"><span>种类</span><strong>猫</strong></div>
+              <div class="info-row"><span>健康状况</span><strong>健康</strong></div>
+              <div class="info-row"><span>是否绝育</span><strong>否</strong></div>
+              <div class="info-row"><span>最近位置</span><strong>图书馆门口</strong></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="tabs">
+          <button class="active">档案信息</button>
+          <button>动态记录</button>
+          <button>活动轨迹</button>
+          <button>识别记录</button>
+          <button>领养申请</button>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="card pad">
+            <div class="section-title"><h2>动态时间线</h2><span class="tag blue">3 条</span></div>
+            <div class="timeline">
+              <div class="timeline-item"><strong>图书馆门口出现</strong><span>test001 发布：精神状态良好</span></div>
+              <div class="timeline-item"><strong>东区草坪活动</strong><span>志愿者记录活动轨迹</span></div>
+              <div class="timeline-item"><strong>领养申请提交</strong><span>申请人已填写联系方式和领养理由</span></div>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="section-title"><h2>识别信息</h2><span class="tag orange">需确认</span></div>
+            <div class="soft-panel">
+              <strong>云识别：亚洲猫</strong>
+              <div class="confidence"><div></div></div>
+              <p class="empty-note">置信度 86%。当云识别和原档案冲突时，只作为参考，不自动覆盖数据库。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="recognize" class="page">
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">Recognition Flow</span>
+            <h1 class="page-title">随手拍识别流程</h1>
+            <p class="page-subtitle">把识别做成明确的步骤：上传图片、云识别、匹配档案或新建档案，演示时逻辑更清晰。</p>
+          </div>
+        </div>
+
+        <div class="recognize-layout">
+          <div class="card pad">
+            <div class="section-title"><h2>上传发现信息</h2><span class="tag">Step 1</span></div>
+            <div class="upload-box">
+              <div>
+                <strong>拖拽动物图片到这里</strong>
+                <p class="empty-note">支持 jpg、png。建议上传正脸或完整身体照片。</p>
+              </div>
+            </div>
+            <div class="field mt"><label>发现位置</label><input value="图书馆门口" /></div>
+            <div class="field"><label>备注</label><textarea>疑似大橘，精神状态良好。</textarea></div>
+            <button class="btn" style="width: 100%;">开始识别</button>
+          </div>
+          <div class="card pad">
+            <div class="stepper">
+              <div class="step">图片上传</div>
+              <div class="step">云识别</div>
+              <div class="step">档案匹配</div>
+            </div>
+            <div class="result-card">
+              <img src="https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=900&q=85" alt="识别结果图" />
+              <div>
+                <span class="tag blue">已匹配已有档案</span>
+                <h2>大橘</h2>
+                <p class="empty-note">云识别：亚洲猫。系统匹配到档案 #04，并新增一条发现动态。</p>
+                <div class="confidence"><div></div></div>
+                <p class="empty-note">置信度 86%</p>
+                <div class="btn-row">
+                  <button class="btn">查看档案</button>
+                  <button class="btn secondary">继续上传</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="houses" class="page">
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">Cat House</span>
+            <h1 class="page-title">猫舍维护看板</h1>
+            <p class="page-subtitle">比纯表格更直观，突出猫舍状态、维护优先级和负责人。</p>
+          </div>
+          <button class="btn">新增猫舍</button>
+        </div>
+
+        <div class="grid cols-4">
+          <div class="card stat"><span>猫舍总数</span><strong>12</strong><small>覆盖 4 个校区位置</small></div>
+          <div class="card stat"><span>正常</span><strong>9</strong><small>设备状态稳定</small></div>
+          <div class="card stat"><span>需维护</span><strong>3</strong><small>需要本周处理</small></div>
+          <div class="card stat"><span>负责人</span><strong>5</strong><small>志愿者轮值</small></div>
+        </div>
+
+        <div class="grid cols-3 mt">
+          <div class="card house-card">
+            <div class="house-head"><h2>东区投喂点</h2><span class="tag">正常</span></div>
+            <p class="empty-note">位置：东区食堂外侧</p>
+            <p class="empty-note">负责人：李同学</p>
+            <p class="empty-note">更新时间：2026-06-07</p>
+          </div>
+          <div class="card house-card">
+            <div class="house-head"><h2>南区猫舍</h2><span class="tag orange">需维护</span></div>
+            <p class="empty-note">位置：南区宿舍后方</p>
+            <p class="empty-note">负责人：王同学</p>
+            <p class="empty-note">饮水设备需要检查</p>
+          </div>
+          <div class="card house-card">
+            <div class="house-head"><h2>图书馆投喂点</h2><span class="tag blue">巡检中</span></div>
+            <p class="empty-note">位置：图书馆侧门</p>
+            <p class="empty-note">负责人：管理员</p>
+            <p class="empty-note">周末进行清洁记录</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="reviews" class="page">
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">Adoption Review</span>
+            <h1 class="page-title">领养审核工作台</h1>
+            <p class="page-subtitle">左侧保留高效率表格，右侧展示详情抽屉，管理员不用频繁打开弹窗。</p>
+          </div>
+        </div>
+
+        <div class="review-layout">
+          <div class="card pad">
+            <table class="table">
+              <tr><th>动物</th><th>申请人</th><th>手机号</th><th>状态</th><th>操作</th></tr>
+              <tr><td>大橘</td><td>张同学</td><td>138****3800</td><td><span class="tag orange">待审核</span></td><td>查看</td></tr>
+              <tr><td>小橘</td><td>李同学</td><td>136****2201</td><td><span class="tag">已通过</span></td><td>查看</td></tr>
+              <tr><td>小黑</td><td>王同学</td><td>159****8712</td><td><span class="tag blue">待回访</span></td><td>查看</td></tr>
+            </table>
+          </div>
+          <aside class="card drawer-preview">
+            <span class="tag orange">待审核</span>
+            <h2>大橘的领养申请</h2>
+            <div class="info-list">
+              <div class="info-row"><span>申请人</span><strong>张同学</strong></div>
+              <div class="info-row"><span>联系方式</span><strong>13800138000</strong></div>
+              <div class="info-row"><span>地址</span><strong>东区宿舍</strong></div>
+            </div>
+            <p class="empty-note">申请理由：本人长期关注校园动物，有稳定住所和照顾经验。</p>
+            <div class="btn-row">
+              <button class="btn">通过</button>
+              <button class="btn secondary">拒绝</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="applications" class="page">
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">My Applications</span>
+            <h1 class="page-title">我的申请</h1>
+            <p class="page-subtitle">普通用户查看本人申请进度，重点展示状态、审核备注和下一步操作。</p>
+          </div>
+          <button class="btn secondary">刷新</button>
+        </div>
+
+        <div class="grid cols-3">
+          <div class="card stat"><span>申请总数</span><strong>3</strong><small>近 30 天</small></div>
+          <div class="card stat"><span>待审核</span><strong>1</strong><small>管理员处理中</small></div>
+          <div class="card stat"><span>已通过</span><strong>1</strong><small>请保持联系</small></div>
+        </div>
+
+        <div class="card pad mt">
+          <table class="table">
+            <tr><th>动物</th><th>提交时间</th><th>状态</th><th>审核备注</th></tr>
+            <tr><td>大橘</td><td>2026-06-07</td><td><span class="tag orange">待审核</span></td><td>等待管理员审核</td></tr>
+            <tr><td>小橘</td><td>2026-06-01</td><td><span class="tag">已通过</span></td><td>同意领养，请保持联系</td></tr>
+            <tr><td>小黑</td><td>2026-05-30</td><td><span class="tag blue">已拒绝</span></td><td>暂不符合领养条件</td></tr>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll(".nav button"));
+    const pages = Array.from(document.querySelectorAll(".page"));
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.page;
+        buttons.forEach((item) => item.classList.toggle("active", item === button));
+        pages.forEach((page) => page.classList.toggle("active", page.id === target));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>
