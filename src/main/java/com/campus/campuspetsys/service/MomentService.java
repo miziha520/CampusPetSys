@@ -1,0 +1,7 @@
+package com.campus.campuspetsys.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.campus.campuspetsys.entity.Moment;
+
+public interface MomentService extends IService<Moment> {
+}
