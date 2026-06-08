@@ -208,9 +208,10 @@ Vite 已配置代理，前端请求 `/api/**` 和 `/uploads/**` 会转发到后�
 ```text
 docs/course-design.md
 docs/manual-test-plan.md
+docs/development-cost-and-limitations.md
 ```
 
-其中 `course-design.md` 用于整理系统背景、架构、功能模块和数据库设计；`manual-test-plan.md` 用于演示前按步骤检查功能并准备截图。
+其中 `course-design.md` 用于整理系统背景、架构、功能模块和数据库设计；`manual-test-plan.md` 用于演示前按步骤检查功能并准备截图；`development-cost-and-limitations.md` 用于记录开发成本、未实现功能和项目不足说明。
 
 管理员账号可以先通过注册接口创建普通用户，再在数据库中修改角色：
 

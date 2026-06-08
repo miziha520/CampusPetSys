@@ -157,6 +157,10 @@ function logout() {
   border-right: 0;
 }
 
+.menu::-webkit-scrollbar {
+  height: 0;
+}
+
 .menu :deep(.el-menu-item) {
   height: 46px;
   margin-bottom: 7px;
@@ -207,8 +211,11 @@ function logout() {
 }
 
 .username {
+  max-width: 160px;
+  overflow: hidden;
   color: #20372e;
   font-weight: 800;
+  text-overflow: ellipsis;
 }
 
 .avatar {
@@ -243,13 +250,20 @@ function logout() {
     position: static;
     width: 100% !important;
     height: auto;
+    padding: 14px 14px 10px;
+  }
+
+  .brand {
+    padding: 6px 4px 12px;
   }
 
   .menu {
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding: 12px 0 4px;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
   }
 
   .menu :deep(.el-menu-item) {
@@ -261,11 +275,46 @@ function logout() {
     height: auto;
     align-items: flex-start;
     flex-direction: column;
+    gap: 10px;
     padding: 14px 16px;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .user-box {
+    width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .username {
+    max-width: calc(100vw - 170px);
   }
 
   .main {
     padding: 18px 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand span,
+  .search-box {
+    display: none;
+  }
+
+  .menu :deep(.el-menu-item) {
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  .menu :deep(.el-menu-item .el-icon) {
+    margin-right: 5px;
+  }
+
+  .main {
+    padding: 14px 10px;
   }
 }
 </style>

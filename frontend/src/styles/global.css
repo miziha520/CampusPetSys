@@ -29,6 +29,7 @@ body {
     radial-gradient(circle at 92% 10%, rgba(63, 111, 150, 0.12), transparent 34%),
     linear-gradient(180deg, #f7fbf8 0%, #eef5f1 46%, #f8faf8 100%);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  overflow-x: hidden;
 }
 
 button,
@@ -98,6 +99,11 @@ a {
 
 .panel {
   padding: 20px;
+  max-width: 100%;
+}
+
+.panel:has(.el-table) {
+  overflow-x: auto;
 }
 
 .muted {
@@ -286,6 +292,11 @@ a {
 
 .el-dialog {
   border-radius: 20px;
+  max-width: calc(100vw - 32px);
+}
+
+.el-message-box {
+  max-width: calc(100vw - 32px);
 }
 
 .el-input__wrapper,
@@ -314,9 +325,24 @@ a {
 }
 
 @media (max-width: 760px) {
+  body {
+    background: linear-gradient(180deg, #f7fbf8 0%, #eef5f1 100%);
+  }
+
   .page-header {
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .page-title {
+    font-size: 28px;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 16px;
   }
 
   .toolbar {
@@ -324,8 +350,114 @@ a {
     justify-content: flex-start;
   }
 
+  .toolbar .el-input,
+  .toolbar .el-select,
+  .toolbar .el-button {
+    width: 100% !important;
+  }
+
+  .section-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .section-title .el-button {
+    align-self: flex-start;
+  }
+
   .stat-strip,
   .stat-strip.four {
     grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card {
+    min-height: 92px;
+    padding: 15px;
+  }
+
+  .stat-card strong {
+    font-size: 26px;
+  }
+
+  .el-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px);
+    margin: 12px auto !important;
+  }
+
+  .el-overlay-dialog {
+    padding: 0 8px;
+  }
+
+  .el-table {
+    font-size: 12px;
+    min-width: 720px;
+  }
+
+  .el-table .cell {
+    padding: 0 8px;
+  }
+
+  .el-pagination {
+    max-width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  .el-descriptions__label,
+  .el-descriptions__content {
+    word-break: break-word;
+  }
+
+  .el-upload,
+  .el-upload-dragger {
+    width: 100%;
+  }
+
+  .el-message {
+    min-width: 0;
+    width: calc(100vw - 28px);
+  }
+}
+
+@media (max-width: 520px) {
+  .page-title {
+    font-size: 24px;
+  }
+
+  .page-subtitle {
+    font-size: 12px;
+  }
+
+  .stat-card {
+    min-height: 82px;
+  }
+
+  .stat-card strong {
+    font-size: 24px;
+  }
+
+  .el-dialog__body {
+    padding: 12px 14px;
+  }
+
+  .el-dialog__footer {
+    padding: 10px 14px 14px;
+  }
+
+  .el-dialog__footer .el-button {
+    margin: 6px 0 0;
+    width: 100%;
+  }
+
+  .el-dialog .el-row {
+    display: block;
+  }
+
+  .el-dialog [class*="el-col-"] {
+    flex: 0 0 100%;
+    max-width: 100%;
   }
 }
